@@ -2,5 +2,14 @@
   "item.smokearts.smoke_pipe": "Smoke Pipe",
   "item.smokearts.cigar": "Cigar",
   "block.smokearts.solid_smoke": "Solid Smoke",
-  "entity.smokearts.smoke_soldier": "Smoke Soldier"
+  "entity.smokearts.smoke_soldier": "Smoke Soldier",
+  "item.smokearts.command_ring": "Command Ring",
+  "key.categories.smokearts": "Smoke Arts",
+  "key.smokearts.grab": "Smoke Grab (hold)",
+  "key.smokearts.push": "Smoke Burst (hold to charge)",
+  "key.smokearts.slam": "Smoke Slam (hold)",
+  "key.smokearts.fly": "Smoke Flight (toggle)",
+  "item.smokearts.cigarette": "Cigarette",
+  "key.smokearts.use": "Use Technique",
+  "key.smokearts.next": "Next Technique"
 }

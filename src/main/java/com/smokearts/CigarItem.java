@@ -1,6 +1,5 @@
 package com.smokearts;
 
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -13,8 +12,11 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 
 public class CigarItem extends Item {
-    public CigarItem(Properties properties) {
+    private final int refill;
+
+    public CigarItem(Properties properties, int refill) {
         super(properties);
+        this.refill = refill;
     }
 
     @Override
@@ -36,8 +38,8 @@ public class CigarItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (entity instanceof ServerPlayer p) {
-            Abilities.setSmoke(p, Abilities.smoke(p) + 60);
-            ((ServerLevel) level).sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+            Abilities.setSmoke(p, Abilities.smoke(p) + refill);
+            ((ServerLevel) level).sendParticles(SmokeMod.WISP.get(),
                     p.getX(), p.getEyeY(), p.getZ(), 30, 0.4, 0.3, 0.4, 0.02);
         }
         stack.consume(1, entity);

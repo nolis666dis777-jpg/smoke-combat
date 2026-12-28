@@ -1,5 +1,7 @@
 package com.smokearts;
 
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -29,7 +31,16 @@ public class SmokeMod {
 
     public static final DeferredItem<Item> PIPE = ITEMS.register("smoke_pipe", () -> new PipeItem());
     public static final DeferredItem<Item> CIGAR = ITEMS.register("cigar",
-            () -> new CigarItem(new Item.Properties()));
+            () -> new CigarItem(new Item.Properties(), 60));
+    public static final DeferredItem<Item> CIGARETTE = ITEMS.register("cigarette",
+            () -> new CigarItem(new Item.Properties(), 35));
+
+    public static final DeferredItem<Item> RING = ITEMS.register("command_ring",
+            () -> new CommandRingItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredRegister<ParticleType<?>> PARTICLES =
+            DeferredRegister.create(Registries.PARTICLE_TYPE, MODID);
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WISP =
+            PARTICLES.register("wisp", () -> new SimpleParticleType(false));
 
     public static final DeferredBlock<SmokeBlock> SOLID_SMOKE = BLOCKS.register("solid_smoke",
             () -> new SmokeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY)
@@ -44,10 +55,15 @@ public class SmokeMod {
         ITEMS.register(modBus);
         BLOCKS.register(modBus);
         ENTITIES.register(modBus);
+        PARTICLES.register(modBus);
+        modBus.addListener(Veil::register);
         modBus.addListener(SmokeMod::attributes);
         modBus.addListener(SmokeMod::creativeTab);
         NeoForge.EVENT_BUS.addListener(Abilities::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Abilities::onServerTick);
+        NeoForge.EVENT_BUS.addListener(Powers::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Powers::onDamage);
+        NeoForge.EVENT_BUS.addListener(Progress::commands);
     }
 
     private static void attributes(EntityAttributeCreationEvent event) {
@@ -58,6 +74,8 @@ public class SmokeMod {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(PIPE.get());
             event.accept(CIGAR.get());
+            event.accept(CIGARETTE.get());
+            event.accept(RING.get());
         }
     }
 }

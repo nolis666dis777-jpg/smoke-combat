@@ -35,6 +35,8 @@ public class SmokeMod {
     public static final DeferredItem<Item> CIGARETTE = ITEMS.register("cigarette",
             () -> new CigarItem(new Item.Properties(), 35));
 
+    public static final DeferredItem<Item> BLACK_LUNG = ITEMS.register("black_lung",
+            () -> new BlackLungItem(new Item.Properties().stacksTo(1).fireResistant()));
     public static final DeferredItem<Item> RING = ITEMS.register("command_ring",
             () -> new CommandRingItem(new Item.Properties().stacksTo(1)));
     public static final DeferredRegister<ParticleType<?>> PARTICLES =
@@ -72,6 +74,7 @@ public class SmokeMod {
 
     private static void creativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+            event.accept(BLACK_LUNG.get());
             event.accept(PIPE.get());
             event.accept(CIGAR.get());
             event.accept(CIGARETTE.get());

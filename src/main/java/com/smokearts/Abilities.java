@@ -61,6 +61,10 @@ public final class Abilities {
     }
 
     public static void use(ServerPlayer p, Technique t, Item pipe) {
+        if (!Progress.hasPower(p)) {
+            p.displayClientMessage(Component.literal("You need a Black Lung first."), true);
+            return;
+        }
         if (p.getCooldowns().isOnCooldown(pipe)) return;
         if (!Progress.unlocked(p, t.title, t.level)) return;
         boolean free = p.getAbilities().instabuild;
@@ -261,7 +265,7 @@ public final class Abilities {
                     .add(Vec3.directionFromRotation(0, p.getYRot() + 90).scale(0.3)).add(0, -0.25, 0);
             p.serverLevel().sendParticles(SmokeMod.WISP.get(), tip.x, tip.y, tip.z, 0, 0, 1, 0, 0.02);
         }
-        if (p.tickCount % 10 != 0) return;
+        if (p.tickCount % 10 != 0 || !Progress.hasPower(p)) return;
         // No free refills: smoke cigarettes or cigars, or keep the pipe in hand.
         if (p.getMainHandItem().is(SmokeMod.PIPE.get()) || p.getOffhandItem().is(SmokeMod.PIPE.get())) {
             setSmoke(p, smoke(p) + 1);

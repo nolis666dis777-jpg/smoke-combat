@@ -11,7 +11,7 @@ public final class Payloads {
     static int smoke = 100;
     static int charge;
     static boolean grabbing;
-    static int level = 1;
+    static int level; // 0 means no powers yet
     static int technique;
 
     private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> type(String name) {

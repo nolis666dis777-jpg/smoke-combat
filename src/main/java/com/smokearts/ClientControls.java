@@ -51,7 +51,7 @@ public final class ClientControls {
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(SmokeMod.MODID, "smoke_bar"),
                     (graphics, delta) -> {
                         Minecraft mc = Minecraft.getInstance();
-                        if (mc.player == null || mc.options.hideGui) return;
+                        if (mc.player == null || mc.options.hideGui || Payloads.level == 0) return;
                         int y = graphics.guiHeight() / 2 - 50;
                         graphics.fill(6, y, 16, y + 102, 0xAA000000);
                         graphics.fill(7, y + 101 - Payloads.smoke, 15, y + 101, 0xFFC8CDDC);

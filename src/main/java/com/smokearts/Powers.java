@@ -56,7 +56,7 @@ public final class Powers {
     }
 
     static void handle(ServerPlayer p, int code, int value) {
-        if (p.isSpectator() || !p.isAlive()) return;
+        if (p.isSpectator() || !p.isAlive() || !Progress.hasPower(p)) return;
         State s = state(p);
         switch (code) {
             case GRAB -> grab(p, s);
@@ -193,13 +193,13 @@ public final class Powers {
         if (p.tickCount % 2 == 0) {
             PacketDistributor.sendToPlayer(p, new Payloads.Hud(
                     Abilities.smoke(p), Math.max(0, s.charge), s.held != null,
-                    Progress.level(p), selected(p).ordinal()));
+                    Progress.hasPower(p) ? Progress.level(p) : 0, selected(p).ordinal()));
         }
     }
 
     /** Passive smoke barrier: softens hits while you have smoke to spare. */
     public static void onDamage(LivingIncomingDamageEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p && Abilities.smoke(p) >= 20) {
+        if (event.getEntity() instanceof ServerPlayer p && Progress.hasPower(p) && Abilities.smoke(p) >= 20) {
             event.setAmount(event.getAmount() * 0.7F);
             Abilities.setSmoke(p, Abilities.smoke(p) - 4);
             puff(p, p.position().add(0, 1, 0), 10, 0.4);

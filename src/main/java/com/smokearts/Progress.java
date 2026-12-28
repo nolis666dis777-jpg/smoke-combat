@@ -23,6 +23,16 @@ public final class Progress {
         p.getPersistentData().put(Player.PERSISTED_NBT_TAG, kept);
     }
 
+    static boolean hasPower(ServerPlayer p) {
+        return p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getBoolean("smokearts_power");
+    }
+
+    static void grant(ServerPlayer p) {
+        CompoundTag kept = p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        kept.putBoolean("smokearts_power", true);
+        p.getPersistentData().put(Player.PERSISTED_NBT_TAG, kept);
+    }
+
     static int level(ServerPlayer p) {
         return Math.min(MAX_LEVEL, 1 + xp(p) / PER_LEVEL);
     }
@@ -53,7 +63,9 @@ public final class Progress {
                         .then(Commands.argument("level", IntegerArgumentType.integer(1, MAX_LEVEL))
                                 .executes(context -> {
                                     int level = IntegerArgumentType.getInteger(context, "level");
-                                    setXp(context.getSource().getPlayerOrException(), (level - 1) * PER_LEVEL);
+                                    ServerPlayer target = context.getSource().getPlayerOrException();
+                                    grant(target);
+                                    setXp(target, (level - 1) * PER_LEVEL);
                                     return 1;
                                 }))));
     }

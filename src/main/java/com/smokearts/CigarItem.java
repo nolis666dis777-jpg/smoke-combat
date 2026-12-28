@@ -39,6 +39,7 @@ public class CigarItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (entity instanceof ServerPlayer p) {
             Abilities.setSmoke(p, Abilities.smoke(p) + refill);
+            if (Progress.hasPower(p)) Progress.gain(p, refill >= 60 ? 25 : 15);
             ((ServerLevel) level).sendParticles(SmokeMod.WISP.get(),
                     p.getX(), p.getEyeY(), p.getZ(), 30, 0.4, 0.3, 0.4, 0.02);
         }

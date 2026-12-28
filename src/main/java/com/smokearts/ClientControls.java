@@ -15,35 +15,22 @@ import org.lwjgl.glfw.GLFW;
 
 public final class ClientControls {
     private static final String CATEGORY = "key.categories.smokearts";
-    private static final KeyMapping GRAB = new KeyMapping("key.smokearts.grab", GLFW.GLFW_KEY_R, CATEGORY);
-    private static final KeyMapping PUSH = new KeyMapping("key.smokearts.push", GLFW.GLFW_KEY_C, CATEGORY);
-    private static final KeyMapping SLAM = new KeyMapping("key.smokearts.slam", GLFW.GLFW_KEY_X, CATEGORY);
-    private static final KeyMapping FLY = new KeyMapping("key.smokearts.fly", GLFW.GLFW_KEY_G, CATEGORY);
-    private static final KeyMapping USE = new KeyMapping("key.smokearts.use", GLFW.GLFW_KEY_V, CATEGORY);
-    private static final KeyMapping NEXT = new KeyMapping("key.smokearts.next", GLFW.GLFW_KEY_B, CATEGORY);
-    private static boolean grab, push, slam;
+    private static final KeyMapping POWER = new KeyMapping("key.smokearts.use", GLFW.GLFW_KEY_R, CATEGORY);
+    static final KeyMapping WHEEL = new KeyMapping("key.smokearts.wheel", GLFW.GLFW_KEY_Z, CATEGORY);
+    private static final KeyMapping TREE = new KeyMapping("key.smokearts.tree", GLFW.GLFW_KEY_K, CATEGORY);
+    private static boolean held;
 
-    private static void send(int code, int value) {
+    static void send(int code, int value) {
         PacketDistributor.sendToServer(new Payloads.Action(code, value));
-    }
-
-    /** Sends one message when a held key goes down and one when it comes up. */
-    private static boolean edge(KeyMapping key, boolean was, int down, int up) {
-        boolean now = key.isDown();
-        if (now != was) send(now ? down : up, 0);
-        return now;
     }
 
     @EventBusSubscriber(modid = SmokeMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static final class Setup {
         @SubscribeEvent
         public static void keys(RegisterKeyMappingsEvent event) {
-            event.register(GRAB);
-            event.register(PUSH);
-            event.register(SLAM);
-            event.register(FLY);
-            event.register(USE);
-            event.register(NEXT);
+            event.register(POWER);
+            event.register(WHEEL);
+            event.register(TREE);
         }
 
         @SubscribeEvent
@@ -70,17 +57,20 @@ public final class ClientControls {
         public static void tick(ClientTickEvent.Post event) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
-            grab = edge(GRAB, grab, Powers.GRAB, Powers.DROP);
-            push = edge(PUSH, push, Powers.PUSH, Powers.PUSH_END);
-            slam = edge(SLAM, slam, Powers.SLAM, Powers.SLAM_END);
-            while (FLY.consumeClick()) send(Powers.FLY, 0);
-            while (USE.consumeClick()) send(Powers.USE, 0);
-            while (NEXT.consumeClick()) send(Powers.NEXT, 0);
+            boolean down = POWER.isDown();
+            if (down != held) send(down ? Powers.PRESS : Powers.RELEASE, 0);
+            held = down;
+            while (TREE.consumeClick()) {
+                if (mc.screen == null) mc.setScreen(new SkillTreeScreen());
+            }
+            while (WHEEL.consumeClick()) {
+                if (mc.screen == null && Payloads.level > 0) mc.setScreen(new WheelScreen());
+            }
         }
 
         @SubscribeEvent
         public static void scroll(InputEvent.MouseScrollingEvent event) {
-            if (grab && Payloads.grabbing) {
+            if (Payloads.grabbing) {
                 send(Powers.SCROLL, (int) Math.signum(event.getScrollDeltaY()));
                 event.setCanceled(true);
             }
@@ -88,7 +78,7 @@ public final class ClientControls {
 
         @SubscribeEvent
         public static void click(InputEvent.InteractionKeyMappingTriggered event) {
-            if (grab && Payloads.grabbing && (event.isUseItem() || event.isAttack())) {
+            if (Payloads.grabbing && (event.isUseItem() || event.isAttack())) {
                 send(Powers.THROW, 0);
                 event.setSwingHand(true);
                 event.setCanceled(true);

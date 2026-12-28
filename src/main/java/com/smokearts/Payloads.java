@@ -13,6 +13,8 @@ public final class Payloads {
     static boolean grabbing;
     static int level; // 0 means no powers yet
     static int technique;
+    static int xp;
+    static java.util.List<Integer> uses = java.util.List.of();
 
     private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> type(String name) {
         return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(SmokeMod.MODID, name));
@@ -26,6 +28,18 @@ public final class Payloads {
 
         @Override
         public Type<Action> type() {
+            return TYPE;
+        }
+    }
+
+    public record Tree(int xp, java.util.List<Integer> uses) implements CustomPacketPayload {
+        public static final Type<Tree> TYPE = Payloads.type("tree");
+        public static final StreamCodec<ByteBuf, Tree> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Tree::xp, ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), Tree::uses,
+                Tree::new);
+
+        @Override
+        public Type<Tree> type() {
             return TYPE;
         }
     }

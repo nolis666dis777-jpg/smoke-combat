@@ -9,7 +9,11 @@ public enum Technique {
     SOLDIERS("Deep Purple: Smoke Clones", 100, 300, 6),
     BLADES("Black Smoke: Kunai", 15, 30, 1),
     SENSE("Black Smoke: Sense", 10, 100, 3),
-    CLOCK("Smoke Clock", 100, 600, 8);
+    CLOCK("Smoke Clock", 100, 600, 8),
+    GRAB("Smoke Grab", 5, 0, 1),
+    BURST("Smoke Burst", 10, 0, 2),
+    SLAM("Smoke Slam", 25, 0, 3),
+    FLIGHT("Smoke Flight", 10, 0, 4);
 
     public final String title;
     public final int cost;

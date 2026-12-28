@@ -68,7 +68,7 @@ public final class Abilities {
         if (p.getCooldowns().isOnCooldown(pipe)) return;
         if (!Progress.unlocked(p, t.title, t.level)) return;
         boolean free = p.getAbilities().instabuild;
-        if (!free && smoke(p) < t.cost) {
+        if (!free && smoke(p) < Progress.cost(p, t)) {
             p.displayClientMessage(Component.literal("Not enough smoke. Light up a cigarette or cigar."), true);
             return;
         }
@@ -83,13 +83,16 @@ public final class Abilities {
             case BLADES -> blades(level, p);
             case SENSE -> sense(level, p);
             case CLOCK -> clock(level, p);
+            default -> false; // hold-style powers live in Powers
         };
         if (!worked) return;
         if (!free) {
-            setSmoke(p, smoke(p) - t.cost);
-            Progress.gain(p, t.cost);
+            int cost = Progress.cost(p, t);
+            setSmoke(p, smoke(p) - cost);
+            Progress.gain(p, cost);
         }
-        p.getCooldowns().addCooldown(pipe, t.cooldown);
+        p.getCooldowns().addCooldown(pipe, Progress.cooldown(p, t));
+        Progress.used(p, t);
         level.playSound(null, p.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6F, 0.7F);
     }
 

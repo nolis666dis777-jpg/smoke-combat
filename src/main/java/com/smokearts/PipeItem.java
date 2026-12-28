@@ -36,7 +36,11 @@ public class PipeItem extends Item {
                 sp.displayClientMessage(Component.literal(
                         all[index].title + " (" + all[index].cost + " smoke)"), true);
             } else {
-                Abilities.use(sp, all[index], this);
+                if (Progress.hasPower(sp)) {
+                    Powers.click(sp);
+                } else {
+                    sp.displayClientMessage(Component.literal("You need a Black Lung first."), true);
+                }
             }
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);

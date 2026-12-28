@@ -34,6 +34,10 @@ public record Veil(UUID id, int ticks) implements CustomPacketPayload {
         event.registrar("1").playToServer(Payloads.Action.TYPE, Payloads.Action.CODEC, (action, context) -> {
             if (context.player() instanceof ServerPlayer p) Powers.handle(p, action.code(), action.value());
         });
+        event.registrar("1").playToClient(Payloads.Tree.TYPE, Payloads.Tree.CODEC, (tree, context) -> {
+            Payloads.xp = tree.xp();
+            Payloads.uses = tree.uses();
+        });
         event.registrar("1").playToClient(Payloads.Hud.TYPE, Payloads.Hud.CODEC, (hud, context) -> {
             Payloads.smoke = hud.smoke();
             Payloads.charge = hud.charge();

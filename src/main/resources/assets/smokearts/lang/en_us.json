@@ -4,13 +4,10 @@
   "block.smokearts.solid_smoke": "Solid Smoke",
   "entity.smokearts.smoke_soldier": "Smoke Soldier",
   "item.smokearts.command_ring": "Command Ring",
-  "key.categories.smokearts": "Smoke Arts",
-  "key.smokearts.grab": "Smoke Grab (hold)",
-  "key.smokearts.push": "Smoke Burst (hold to charge)",
-  "key.smokearts.slam": "Smoke Slam (hold)",
-  "key.smokearts.fly": "Smoke Flight (toggle)",
+  "key.categories.smokearts": "SMOKE COMBAT",
   "item.smokearts.cigarette": "Cigarette",
-  "key.smokearts.use": "Use Technique",
-  "key.smokearts.next": "Next Technique",
-  "item.smokearts.black_lung": "Black Lung"
+  "item.smokearts.black_lung": "Black Lung",
+  "key.smokearts.use": "Smoke Combat: Use Power",
+  "key.smokearts.wheel": "Smoke Combat: Power Wheel",
+  "key.smokearts.tree": "Smoke Combat: Skill Tree"
 }

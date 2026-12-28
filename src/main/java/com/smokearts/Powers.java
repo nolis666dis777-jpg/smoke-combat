@@ -21,8 +21,7 @@ import java.util.UUID;
 
 /** Hold-key smoke powers. All of this runs on the server. */
 public final class Powers {
-    static final int GRAB = 0, DROP = 1, SCROLL = 2, THROW = 3, PUSH = 4, PUSH_END = 5,
-            SLAM = 6, SLAM_END = 7, FLY = 8, USE = 9, NEXT = 10;
+    static final int PRESS = 0, RELEASE = 1, SCROLL = 2, THROW = 3, SELECT = 4, TREE = 5;
 
     private static final class State {
         LivingEntity held;
@@ -59,16 +58,8 @@ public final class Powers {
         if (p.isSpectator() || !p.isAlive() || !Progress.hasPower(p)) return;
         State s = state(p);
         switch (code) {
-            case GRAB -> grab(p, s);
-            case USE -> Abilities.use(p, selected(p), SmokeMod.PIPE.get());
-            case NEXT -> {
-                Technique[] all = Technique.values();
-                int next = (selected(p).ordinal() + 1) % all.length;
-                p.getPersistentData().putInt("smokearts_tech", next);
-                p.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                        all[next].title + " (level " + all[next].level + ")"), true);
-            }
-            case DROP -> s.held = null;
+            case PRESS -> press(p);
+            case RELEASE -> release(p);
             case SCROLL -> s.distance = Math.max(2, Math.min(20, s.distance + Integer.signum(value)));
             case THROW -> {
                 if (s.held != null) {
@@ -78,17 +69,46 @@ public final class Powers {
                     s.held = null;
                 }
             }
-            case PUSH -> {
-                if (Progress.unlocked(p, "Smoke Burst", 2)) s.charge = 0;
+            case SELECT -> {
+                if (value >= 0 && value < Technique.values().length) {
+                    release(p); // finish whatever the old power was doing
+                    p.getPersistentData().putInt("smokearts_tech", value);
+                }
             }
-            case PUSH_END -> push(p, s);
-            case SLAM -> {
-                if (Progress.unlocked(p, "Smoke Slam", 3)) lift(p, s);
-            }
-            case SLAM_END -> slam(p, s);
-            case FLY -> setFlying(p, !p.getPersistentData().getBoolean("smokearts_fly"));
+            case TREE -> PacketDistributor.sendToPlayer(p, Progress.tree(p));
             default -> { }
         }
+    }
+
+    /** Start the selected power. */
+    static void press(ServerPlayer p) {
+        Technique t = selected(p);
+        switch (t) {
+            case GRAB -> grab(p, state(p));
+            case BURST -> {
+                if (Progress.unlocked(p, t.title, t.level)) state(p).charge = 0;
+            }
+            case SLAM -> {
+                if (Progress.unlocked(p, t.title, t.level)) lift(p, state(p));
+            }
+            case FLIGHT -> setFlying(p, !p.getPersistentData().getBoolean("smokearts_fly"));
+            default -> Abilities.use(p, t, SmokeMod.PIPE.get());
+        }
+    }
+
+    /** Finish a held power. Does nothing for one-shot powers. */
+    static void release(ServerPlayer p) {
+        State s = state(p);
+        s.held = null;
+        push(p, s);
+        if (s.slam > 0) slam(p, s);
+    }
+
+    /** The pipe has no key release, so a second click ends a held power. */
+    static void click(ServerPlayer p) {
+        State s = state(p);
+        if (s.held != null || s.charge >= 0 || s.slam > 0) release(p);
+        else press(p);
     }
 
     private static Technique selected(ServerPlayer p) {
@@ -101,7 +121,8 @@ public final class Powers {
         Vec3 end = p.pick(20, 1.0F, false).getLocation();
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(p, start, end, new AABB(start, end).inflate(1),
                 e -> e instanceof LivingEntity living && movable(p, living), 400);
-        if (hit != null && pay(p, 5)) {
+        if (hit != null && pay(p, Progress.cost(p, Technique.GRAB))) {
+            Progress.used(p, Technique.GRAB);
             s.held = (LivingEntity) hit.getEntity();
             s.distance = Math.max(3, p.distanceTo(s.held));
         }
@@ -111,7 +132,8 @@ public final class Powers {
         if (s.charge < 0) return;
         int charge = s.charge;
         s.charge = -1;
-        if (!pay(p, 10 + charge / 2)) return;
+        if (!pay(p, Progress.cost(p, Technique.BURST) + charge / 2)) return;
+        Progress.used(p, Technique.BURST);
         double radius = 4 + charge * 0.2;
         for (LivingEntity e : p.serverLevel().getEntitiesOfClass(LivingEntity.class,
                 p.getBoundingBox().inflate(radius), e -> movable(p, e))) {
@@ -127,7 +149,8 @@ public final class Powers {
     }
 
     private static void lift(ServerPlayer p, State s) {
-        if (s.slam > 0 || !p.onGround() || !pay(p, 25)) return;
+        if (s.slam > 0 || !p.onGround() || !pay(p, Progress.cost(p, Technique.SLAM))) return;
+        Progress.used(p, Technique.SLAM);
         s.lifted.addAll(p.serverLevel().getEntitiesOfClass(LivingEntity.class,
                 p.getBoundingBox().inflate(6), e -> movable(p, e)));
         s.slam = 60;
@@ -149,6 +172,7 @@ public final class Powers {
         if (p.isCreative() || p.isSpectator()) return; // they can already fly
         if (on && (!Progress.unlocked(p, "Smoke Flight", 4) || Abilities.smoke(p) < 10)) return;
         p.getPersistentData().putBoolean("smokearts_fly", on);
+        if (on) Progress.used(p, Technique.FLIGHT);
         p.getAbilities().mayfly = on;
         p.getAbilities().flying = on;
         p.onUpdateAbilities();
@@ -187,7 +211,7 @@ public final class Powers {
         if (p.getPersistentData().getBoolean("smokearts_fly")) {
             if (p.getAbilities().flying) {
                 puff(p, p.position(), 2, 0.3);
-                if (p.tickCount % 10 == 0 && !pay(p, 4)) setFlying(p, false);
+                if (p.tickCount % 10 == 0 && !pay(p, Math.max(2, 5 - Progress.rank(Progress.uses(p, Technique.FLIGHT)) / 2))) setFlying(p, false);
             }
         }
         if (p.tickCount % 2 == 0) {

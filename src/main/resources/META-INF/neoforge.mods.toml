@@ -5,8 +5,8 @@ license="All Rights Reserved"
 [[mods]]
 modId="smokearts"
 version="1.0.0"
-displayName="Smoke Arts"
-description="Smoke manipulation powers."
+displayName="SMOKE COMBAT"
+description="SMOKE COMBAT: smoke manipulation powers."
 
 [[dependencies.smokearts]]
 modId="neoforge"

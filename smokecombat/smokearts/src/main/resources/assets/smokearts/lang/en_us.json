@@ -1,0 +1,15 @@
+{
+  "item.smokearts.smoke_pipe": "Smoke Pipe",
+  "item.smokearts.cigar": "Cigar",
+  "block.smokearts.solid_smoke": "Solid Smoke",
+  "entity.smokearts.smoke_soldier": "Smoke Soldier",
+  "item.smokearts.command_ring": "Command Ring",
+  "key.categories.smokearts": "SMOKE COMBAT",
+  "item.smokearts.cigarette": "Cigarette",
+  "item.smokearts.black_lung": "Black Lung",
+  "key.smokearts.use": "Smoke Combat: Use Power",
+  "key.smokearts.wheel": "Smoke Combat: Power Wheel",
+  "key.smokearts.tree": "Smoke Combat: Skill Tree",
+  "item.smokearts.smoke_cake": "Smoke Cake",
+  "entity.smokearts.smoke_nimbus": "Flying Nimbus"
+}
